@@ -94,7 +94,7 @@ begin
   SDL_RenderFillRect(renderer, @rect);
 end;
 
-procedure RenderTeksSkala(x, y, skala: Single; teks: string; r, g, b: UInt8);
+procedure RenderTeksSkala(x, y, skala: real; teks: string; r, g, b: UInt8);
 begin
   SDL_SetRenderDrawColor(renderer, r, g, b, 255);
   SDL_SetRenderScale(renderer, skala, skala);
