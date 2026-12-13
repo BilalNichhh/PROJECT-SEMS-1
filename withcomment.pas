@@ -24,7 +24,7 @@ var
   renderer: PSDL_Renderer;// Untuk ngerender gamenya melalui data yang disimpan melalui var window
   event: TSDL_Event;// Tempat penyimpanan sementara untuk kejadian yang terjadi dalam game seperti tombol keyboard untuk ubah arah cacing
 
-  cacingX, cacingY: array[1..100] of Integer;// Untuk menyimpan koordinat dari badan cacingnya yang maksimal 100
+  cacingX, cacingY: array[1..50] of Integer;// Untuk menyimpan koordinat dari badan cacingnya yang maksimal 50
   panjangCacing: Integer;// Menyimpan jumlah badan cacing yang aktif
   arah, arahBerikutnya: Integer;//Menyimpan arah gerak yang aktif dan antrian arah selanjutnya agar tidak bug
 
@@ -104,32 +104,32 @@ end;
 
 procedure UpdateLogikaGame;
 begin
-  arah := arahBerikutnya;
+  arah := arahBerikutnya;// Untuk mengunci arah gerak dari antrian gerak cacingnya 
 
-  for i := panjangCacing downto 2 do
+  for i := panjangCacing downto 2 do// perulangan mundur dari ekor ke leher cacingnya berdasarkan array
   begin
-    cacingX[i] := cacingX[i - 1];
-    cacingY[i] := cacingY[i - 1];
+    cacingX[i] := cacingX[i - 1];// ngegeser koordinat x dari tiap badan cacingnya
+    cacingY[i] := cacingY[i - 1];// ngegeser koordinat y dari tiap badan cacingnya
   end;
 
-  case arah of
-    ARAH_ATAS:  Dec(cacingY[1]);
-    ARAH_BAWAH: Inc(cacingY[1]);
-    ARAH_KIRI:  Dec(cacingX[1]);
-    ARAH_KANAN: Inc(cacingX[1]);
+  case arah of// jika value dari variabel arahnya berubah makan arah cacingnya akan berubah
+    ARAH_ATAS:  Dec(cacingY[1]);//jika ke atas, koordinat y cacingnya akan dikurangi 1
+    ARAH_BAWAH: Inc(cacingY[1]);//jika ke bawah, koordinat y cacingnya akan ditambah 1
+    ARAH_KIRI:  Dec(cacingX[1]);//jika ke kiri, koordinar x cacingnya akan dikurangi 1
+    ARAH_KANAN: Inc(cacingX[1]);//jika ke kanan, koordinat x cacingnya akan ditambah 1
   end;
 
   if (cacingX[1] <= 0) or (cacingX[1] >= GRID_W - 1) or
-      (cacingY[1] <= 0) or (cacingY[1] >= GRID_H - 1) then
+      (cacingY[1] <= 0) or (cacingY[1] >= GRID_H - 1) then// untuk mengecek apakah kepala cacingnya atau array 1 nya nabrak tembok dari arenanya atau tidak
   begin
-    Dec(nyawa);
-    if nyawa <= 0 then
+    Dec(nyawa);//jika iya nyawa akan dikurangi 1
+    if nyawa <= 0 then//untuk mengecek apakah nyawa player kurang dari atau sama dengan nol
     begin
-      gameOver := True;
-      Exit;
+      gameOver := True;//jika iya maka variabel gameOver akan jadi true yang sebelumnya adalah false
+      Exit;//agar langsung keluar dari procedure ini dan melanjutkan programnya
     end;
 
-    for i := 1 to panjangCacing do
+    for i := 1 to panjangCacing do//kalau nyawa cacingnya masih tersisa maka akan mereset posisi cacingnya dan arah geraknya
     begin
       cacingX[i] := 1;
       cacingY[i] := 1;
@@ -138,25 +138,25 @@ begin
     arahBerikutnya := ARAH_KANAN;
   end;
 
-  if (cacingX[1] = targetBenarX) and (cacingY[1] = targetBenarY) then
+  if (cacingX[1] = targetBenarX) and (cacingY[1] = targetBenarY) then//untuk mengecek apakah kepala cacingnya menabrak jawaban benar
   begin
-    skor := skor + 10;
-    if panjangCacing < 50 then
+    skor := skor + 10;//skor player akan bertambah 10 setiap menabrak jawaban benar
+    if panjangCacing < 50 then//untuk mengecek jika panjang cacingnya kurang dari 50
     begin
-      Inc(panjangCacing);
-      cacingX[panjangCacing] := cacingX[panjangCacing -1];
+      Inc(panjangCacing);//jika iya maka panjang cacingnya akan bertambah 1
+      cacingX[panjangCacing] := cacingX[panjangCacing -1];//menaruh posisi koordinat untuk ekor cacing yang baru dari ekor cacing yang lama
       cacingY[panjangCacing] := cacingY[panjangCacing -1];
     end;
-    GenerateSoalDanTarget;
+    GenerateSoalDanTarget;//jika sudah menabrak maka akan mengenerate jawaban dan soal yang baru
   end;
 
-  if (cacingX[1] = targetSalahX) and (cacingY[1] = targetSalahY) then
+  if (cacingX[1] = targetSalahX) and (cacingY[1] = targetSalahY) then//untuk mengecek apakah kepala cacingnya menabrak jawaban yang salah
   begin
-    Dec(nyawa);
+    Dec(nyawa);//jika iya maka nyawa player akan berkurang 1
     if nyawa <= 0 then
       gameOver := True
     else
-      GenerateSoalDanTarget;
+      GenerateSoalDanTarget;//jika sudah menabrak jawabannya maka akan mengenerate soal dan jawabannya yang baru
   end;
 
   if (cacingX[1] = targetSalah2X) and (cacingY[1] = targetSalah2Y) then
@@ -171,52 +171,52 @@ end;
 
 procedure RenderLayar;
 var
-  teksSoal, teksStatus: string;
+  teksSoal, teksStatus: string;// variabel untuk menampung soal dan teks hud gamenya
 begin
-  SDL_SetRenderDrawColor(renderer, 25, 28, 36, 255);
-  SDL_RenderClear(renderer);
+  SDL_SetRenderDrawColor(renderer, 25, 28, 36, 255);// Set warna background arenanya
+  SDL_RenderClear(renderer);// menghapus gambar yang udah ke render sebelumnya
 
-  if not gameOver then
+  if not gameOver then// ngecek apakah variabel gameOver masih false atau tidak dan jika masih
   begin
-    for i := 0 to GRID_W - 1 do
+    for i := 0 to GRID_W - 1 do// perulangan untuk gambar tembok pembatas yang atas dan bawah
     begin
       GambarKotak(i, 0, 100, 110, 130);
       GambarKotak(i, GRID_H - 1, 100, 110, 130);
     end;
-    for i := 0 to GRID_H - 1 do
+    for i := 0 to GRID_H - 1 do// perulangan untuk gambar tembok pembatas yang kiri dan kanan
     begin
       GambarKotak(0, i, 100, 110, 130);
       GambarKotak(GRID_W - 1, i, 100, 110, 130);
     end;
 
-    GambarKotak(targetBenarX, targetBenarY, 250, 204, 21);
-    RenderTeksSkala(targetBenarX * CELL_SIZE + 4, targetBenarY * CELL_SIZE + 12, 2.0, IntToStr(jawabanBenar), 20, 20, 20);
+    GambarKotak(targetBenarX, targetBenarY, 250, 204, 21);// untuk gambar kotak kuning jawaban benar
+    RenderTeksSkala(targetBenarX * CELL_SIZE + 4, targetBenarY * CELL_SIZE + 12, 2.0, IntToStr(jawabanBenar), 20, 20, 20);//untuk nulis jawaban benarnya diatas kotak kuningnya
 
-    GambarKotak(targetSalahX, targetSalahY, 250, 204, 21);
-    RenderTeksSkala(targetSalahX * CELL_SIZE + 4, targetSalahY * CELL_SIZE + 12, 2.0, IntToStr(jawabanSalah), 20, 20, 20);
+    GambarKotak(targetSalahX, targetSalahY, 250, 204, 21);// untuk gambar kotak kuning jawaban salah pertama 
+    RenderTeksSkala(targetSalahX * CELL_SIZE + 4, targetSalahY * CELL_SIZE + 12, 2.0, IntToStr(jawabanSalah), 20, 20, 20);// untuk nulis jawaban salahnya diatas kotak kuningnya
 
-    GambarKotak(targetSalah2X, targetSalah2Y, 250, 204, 21);
-    RenderTeksSkala(targetSalah2X * CELL_SIZE + 4, targetSalah2Y * CELL_SIZE + 12, 2.0, IntToStr(jawabanSalah2), 20, 20, 20);
+    GambarKotak(targetSalah2X, targetSalah2Y, 250, 204, 21);// untuk gambar kotak kuning jawaban salah kedua
+    RenderTeksSkala(targetSalah2X * CELL_SIZE + 4, targetSalah2Y * CELL_SIZE + 12, 2.0, IntToStr(jawabanSalah2), 20, 20, 20);// untuk nulis jawaban salahnya diatas kotak kuningnya 
 
-    GambarKotak(cacingX[1], cacingY[1], 80, 250, 120);
-    for i := 2 to panjangCacing do
-      GambarKotak(cacingX[i], cacingY[i], 40, 180, 80);
+    GambarKotak(cacingX[1], cacingY[1], 80, 250, 120);// untuk gambar kepala cacingnya bewarna hijau
+    for i := 2 to panjangCacing do//perulangan untuk badan cacingnya mulai dari array indeks kedua
+      GambarKotak(cacingX[i], cacingY[i], 40, 180, 80);//untuk gambar badan cacingnya bewarna hijua yang lebih gelap
 
-    teksSoal := Format('SOAL: %d + %d = ?', [angka1, angka2]);
-    teksStatus := Format('NYAWA: %d  |  SKOR: %d  |  [ESC] Keluar', [nyawa, skor]);
+    teksSoal := Format('SOAL: %d + %d = ?', [angka1, angka2]);//untuk ngerangkai teks soal
+    teksStatus := Format('NYAWA: %d  |  SKOR: %d  |  [ESC] Keluar', [nyawa, skor]);//untuk ngerangkai informasi player di hudnya
 
-    RenderTeksSkala(20, (GRID_H * CELL_SIZE) + 15, 2.0, teksSoal, 255, 255, 255);
-    RenderTeksSkala(20, (GRID_H * CELL_SIZE) + 48, 1.5, teksStatus, 180, 220, 255);
+    RenderTeksSkala(20, (GRID_H * CELL_SIZE) + 15, 2.0, teksSoal, 255, 255, 255);//untuk nampilin teks soal yang sudah dirangkai
+    RenderTeksSkala(20, (GRID_H * CELL_SIZE) + 48, 1.5, teksStatus, 180, 220, 255);//untuk nampilin informasi yang sudah dirangkai
   end
   else
   begin
-    RenderTeksSkala(WINDOW_W div 2 - 120, WINDOW_H div 2 - 80, 3.0, 'GAME OVER!', 255, 85, 85);
+    RenderTeksSkala(WINDOW_W div 2 - 120, WINDOW_H div 2 - 80, 3.0, 'GAME OVER!', 255, 85, 85);//jika gameOver bernilai true maka akan menulis teks ini
     RenderTeksSkala(WINDOW_W div 2 - 259, WINDOW_H div 2 - 20, 1.8, 'Hebat! Kamu sudah belajar berhitung.', 255, 255, 255);
-    RenderTeksSkala(WINDOW_W div 2 - 108, WINDOW_H div 2 + 20, 2.0, Format('Skor Akhir: %d', [skor]), 80, 250, 120);
+    RenderTeksSkala(WINDOW_W div 2 - 108, WINDOW_H div 2 + 20, 2.0, Format('Skor Akhir: %d', [skor]), 80, 250, 120);//untuk menampilkan informasi skor yang sudah didapatkan player
     RenderTeksSkala(WINDOW_W div 2 - 246, WINDOW_H div 2 + 70, 1.5, 'Tekan [SPACE] Main Lagi atau [ESC] Keluar', 200, 200, 200);
   end;
 
-  SDL_RenderPresent(renderer);
+  SDL_RenderPresent(renderer);//untuk menampilkan seluruh gambar yang sudah disusun diprocedure ini
 end;
 
 begin
