@@ -220,65 +220,65 @@ begin
 end;
 
 begin
-  Randomize;
+  Randomize;// untuk ngerandomize semua yang memakai random() dan memastikan untuk tidak mendapat pola yang sama
 
-  if not SDL_Init(SDL_INIT_VIDEO) then
+  if not SDL_Init(SDL_INIT_VIDEO) then// untuk mengecek apakah sdlnya bisa diinisialisasi atau tidak
   begin
     WriteLn('Gagal inisialisasi SDL3: ', SDL_GetError);
-    Halt(1);
+    Halt(1);// untuk memberhentikan paksa program atau terminate
   end;
 
-  if not SDL_CreateWindowAndRenderer('Game Cacing Edukasi - SDL3', WINDOW_W, WINDOW_H, 0, @window, @renderer) then
+  if not SDL_CreateWindowAndRenderer('Game Cacing Edukasi - SDL3', WINDOW_W, WINDOW_H, 0, @window, @renderer) then//untuk mengecek apakah sdlnya bisa membuat window gamenya atau tidak
   begin
     WriteLn('Gagal membuat Window/Renderer: ', SDL_GetError);
     SDL_Quit;
     Halt(1);
   end;
 
-  ResetGame;
-  gameJalan := True;
-  lastTick := SDL_GetTicks;
+  ResetGame;// memanggil procedure ResetGame dan menjalankannya
+  gameJalan := True;// Mengisi value boolean dari gameJalan menjadi True
+  lastTick := SDL_GetTicks;// Mencatat waktu awal game sebesar milidetik sebagai patokan dari gamenya
 
-  while gameJalan do
+  while gameJalan do// untuk mengulang semua looping selama gamenya berjalan
   begin
-    while SDL_PollEvent(@event) do
+    while SDL_PollEvent(@event) do// untuk mengecek ada kejadian apa aja yang masuk saat gamenya jalan
     begin
-      case event.type_ of
+      case event.type_ of// untuk mengecek kejadian apa yang terjadi
         SDL_EVENT_QUIT:
-          gameJalan := False;
+          gameJalan := False;//jika player memencet tombol x diwindownya akan membuat value gameJalan menjadi False
 
-        SDL_EVENT_KEY_DOWN:
+        SDL_EVENT_KEY_DOWN:// jika player memencet suatu tombol maka
           begin
-            if event.key.key = SDLK_ESCAPE then
+            if event.key.key = SDLK_ESCAPE then// kalau yang ditekan [Esc] maka value gameJalan menjadi False
               gameJalan := False
-            else if gameOver and (event.key.key = SDLK_SPACE) then
-              ResetGame
-            else if not gameOver then
+            else if gameOver and (event.key.key = SDLK_SPACE) then// kalau sudah game over dan player memencet [Space]
+              ResetGame// game akan direset kembali
+            else if not gameOver then // kalau belum game over
             begin
-              case event.key.key of
-                SDLK_UP:    if arah <> ARAH_BAWAH then arahBerikutnya := ARAH_ATAS;
-                SDLK_DOWN:  if arah <> ARAH_ATAS  then arahBerikutnya := ARAH_BAWAH;
-                SDLK_LEFT:  if arah <> ARAH_KANAN then arahBerikutnya := ARAH_KIRI;
-                SDLK_RIGHT: if arah <> ARAH_KIRI  then arahBerikutnya := ARAH_KANAN;
+              case event.key.key of// cek tombol mana yang ditekan
+                SDLK_UP:    if arah <> ARAH_BAWAH then arahBerikutnya := ARAH_ATAS;// kalau arah sebelumnya tidak sama dengan arah kebawah maka arah cacing selanjutnya keatas
+                SDLK_DOWN:  if arah <> ARAH_ATAS  then arahBerikutnya := ARAH_BAWAH;//kalau arah sebelumnya tidak sama dengan arah keatas maka arah cacing selanjutnya kebawah
+                SDLK_LEFT:  if arah <> ARAH_KANAN then arahBerikutnya := ARAH_KIRI;//kalau arah sebelumnya tidak sama dengan arah kekanan maka arah cacing selanjutnya kekiri
+                SDLK_RIGHT: if arah <> ARAH_KIRI  then arahBerikutnya := ARAH_KANAN;//kalau arah sebelumnya tidak sama dengan arah kekiri maka arah cacing selanjutnya kekanan
               end;
             end;
           end;
       end;
     end;
 
-    currentTick := SDL_GetTicks;
-    if (not gameOver) and (currentTick - lastTick >= 120) then
+    currentTick := SDL_GetTicks;// mencatatkan waktu saat ini dari gamenya
+    if (not gameOver) and (currentTick - lastTick >= 120) then//kalau belum game over dan waktunya sudah berlalu minimal 120 milidetik
     begin
-      UpdateLogikaGame;
-      lastTick := currentTick;
+      UpdateLogikaGame;// maka akan ngecall procedure UpdateLogikaGame dan menjalankan procedurenya
+      lastTick := currentTick;// memperbarui waktu untuk patokan langkah selanjutnya
     end;
 
-    RenderLayar;
-    SDL_Delay(16);
+    RenderLayar;// ngecall procedure RenderLayar untuk bisa menampilkan informasi yang ada digamenya
+    SDL_Delay(16);// memberi jeda ke CPU agar tidak kerja terus terusan
   end;
 
-  SDL_DestroyRenderer(renderer);
-  SDL_DestroyWindow(window);
-  SDL_Quit;
+  SDL_DestroyRenderer(renderer);//menghapus semua data yang masuk ke renderer
+  SDL_DestroyWindow(window);//menghapus windownya
+  SDL_Quit;//keluar dari program sdlnya
   readln;
 end.
